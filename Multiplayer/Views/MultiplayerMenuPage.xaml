@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:GuessTheNumber.Multiplayer.ViewModels"
+             x:Class="GuessTheNumber.Multiplayer.Views.MultiplayerMenuPage"
+             x:DataType="viewmodels:MultiplayerMenuViewModel"
+             Title="Multiplayer"
+             BackgroundColor="{StaticResource Gray950}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            
+            <!-- Header -->
+            <Label Text="Multiplayer Mode"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="{StaticResource Primary}"/>
+
+            <Label Text="Play against friends in real-time!"
+                   FontSize="16"
+                   HorizontalOptions="Center"
+                   TextColor="{StaticResource Gray200}"/>
+
+            <!-- Server Connection -->
+            <Border StrokeThickness="2"
+                    Stroke="{StaticResource Primary}"
+                    Padding="20"
+                    Margin="0,20,0,0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Server Connection"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}"/>
+
+                    <Entry Placeholder="Server URL"
+                           Text="{Binding ServerUrl}"
+                           IsEnabled="{Binding IsConnected, Converter={StaticResource InvertedBoolConverter}}"
+                           TextColor="{StaticResource Gray100}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Button Text="Connect"
+                                Command="{Binding ConnectToServerCommand}"
+                                IsEnabled="{Binding IsConnecting, Converter={StaticResource InvertedBoolConverter}}"
+                                IsVisible="{Binding IsConnected, Converter={StaticResource InvertedBoolConverter}}"
+                                BackgroundColor="{StaticResource Primary}"
+                                Grid.Column="0"/>
+
+                        <HorizontalStackLayout Grid.Column="1" 
+                                             IsVisible="{Binding IsConnecting}"
+                                             Spacing="10">
+                            <ActivityIndicator IsRunning="True" Color="{StaticResource Primary}"/>
+                            <Label Text="Connecting..." VerticalOptions="Center" TextColor="{StaticResource Gray200}"/>
+                        </HorizontalStackLayout>
+                    </Grid>
+
+                    <HorizontalStackLayout Spacing="10" 
+                                         IsVisible="{Binding IsConnected}"
+                                         HorizontalOptions="Center">
+                        <Label Text="●" 
+                               FontSize="20"
+                               TextColor="LightGreen"
+                               VerticalOptions="Center"/>
+                        <Label Text="Connected to server" 
+                               TextColor="LightGreen"
+                               VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Game Options -->
+            <VerticalStackLayout Spacing="15" 
+                               Margin="0,20,0,0"
+                               IsEnabled="{Binding IsConnected}">
+                
+                <Button Text="Create New Game"
+                        Command="{Binding CreateSessionCommand}"
+                        BackgroundColor="{StaticResource Primary}"
+                        FontSize="18"
+                        HeightRequest="60"
+                        CornerRadius="12"/>
+
+                <Button Text="Join Game"
+                        Command="{Binding JoinSessionCommand}"
+                        BackgroundColor="{StaticResource Secondary}"
+                        FontSize="18"
+                        HeightRequest="60"
+                        CornerRadius="12"/>
+            </VerticalStackLayout>
+
+            <!-- Game Rules -->
+            <Border StrokeThickness="1"
+                    Stroke="{StaticResource Gray700}"
+                    Padding="15"
+                    Margin="0,30,0,0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="How to Play"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}"/>
+
+                    <Label TextColor="{StaticResource Gray200}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="1. Each player chooses a secret 4-digit code&#x0a;"/>
+                                <Span Text="2. Take turns guessing your opponent's code&#x0a;"/>
+                                <Span Text="3. Get feedback on each guess:&#x0a;"/>
+                                <Span Text="   • "/>
+                                <Span Text="Hit" TextColor="LightGreen" FontAttributes="Bold"/>
+                                <Span Text=": Correct digit in correct position&#x0a;"/>
+                                <Span Text="   • "/>
+                                <Span Text="Blow" TextColor="Orange" FontAttributes="Bold"/>
+                                <Span Text=": Correct digit in wrong position&#x0a;"/>
+                                <Span Text="4. First to guess wins!"/>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

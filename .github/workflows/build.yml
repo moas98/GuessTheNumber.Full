@@ -1,0 +1,94 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    name: Run Unit Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+    
+    - name: Restore dependencies
+      run: dotnet restore Game.Logic.Tests/Game.Logic.Tests.csproj
+    
+    - name: Build
+      run: dotnet build Game.Logic.Tests/Game.Logic.Tests.csproj --no-restore
+    
+    - name: Run tests
+      run: dotnet test Game.Logic.Tests/Game.Logic.Tests.csproj --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
+    
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results
+        path: '**/test-results.trx'
+
+  build-server:
+    name: Build Server
+    runs-on: ubuntu-latest
+    needs: test
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+    
+    - name: Restore dependencies
+      run: dotnet restore Game.Server/Game.Server.csproj
+    
+    - name: Build
+      run: dotnet build Game.Server/Game.Server.csproj --configuration Release --no-restore
+    
+    - name: Publish
+      run: dotnet publish Game.Server/Game.Server.csproj --configuration Release --output ./publish
+    
+    - name: Upload server artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: server-build
+        path: ./publish
+
+  build-android:
+    name: Build Android App
+    runs-on: windows-latest
+    needs: test
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+    
+    - name: Install MAUI workload
+      run: dotnet workload install maui
+    
+    - name: Restore dependencies
+      run: dotnet restore GuessTheNumber.csproj
+    
+    - name: Build Android
+      run: dotnet build GuessTheNumber.csproj -f net9.0-android -c Release
+    
+    - name: Upload Android APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: android-build
+        path: |
+          bin/Release/net9.0-android/**/*.apk
+          bin/Release/net9.0-android/**/*.aab

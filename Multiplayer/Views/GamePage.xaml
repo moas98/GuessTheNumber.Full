@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:GuessTheNumber.Multiplayer.ViewModels"
+             xmlns:models="clr-namespace:Game.Logic.Models;assembly=Game.Logic"
+             x:Class="GuessTheNumber.Multiplayer.Views.GamePage"
+             x:DataType="viewmodels:GameViewModel"
+             Title="Game"
+             BackgroundColor="{StaticResource Gray950}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="10">
+
+        <!-- Header -->
+        <Border StrokeThickness="2"
+                Stroke="{StaticResource Primary}"
+                Padding="15"
+                Grid.Row="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="12"/>
+            </Border.StrokeShape>
+
+            <Grid ColumnDefinitions="*,Auto,*">
+                <!-- Player Info -->
+                <VerticalStackLayout Grid.Column="0">
+                    <Label Text="You"
+                           FontSize="12"
+                           TextColor="{StaticResource Gray400}"/>
+                    <Label Text="{Binding PlayerName}"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}"/>
+                </VerticalStackLayout>
+
+                <!-- VS -->
+                <Label Text="VS"
+                       Grid.Column="1"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Gray400}"
+                       VerticalOptions="Center"
+                       Margin="20,0"/>
+
+                <!-- Opponent Info -->
+                <VerticalStackLayout Grid.Column="2" HorizontalOptions="End">
+                    <Label Text="Opponent"
+                           FontSize="12"
+                           TextColor="{StaticResource Gray400}"
+                           HorizontalOptions="End"/>
+                    <HorizontalStackLayout Spacing="5">
+                        <Label Text="{Binding OpponentName}"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Secondary}"
+                               VerticalOptions="Center"/>
+                        <Label Text="..."
+                               FontSize="14"
+                               IsVisible="{Binding OpponentIsThinking}"
+                               VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Game Area -->
+        <ScrollView Grid.Row="1" Margin="0,10">
+            <VerticalStackLayout Spacing="15">
+
+                <!-- Current Guess Input -->
+                <Border StrokeThickness="2"
+                        Stroke="{StaticResource Primary}"
+                        Padding="20"
+                        IsVisible="{Binding IsGameOver, Converter={StaticResource InvertedBoolConverter}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12"/>
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="15">
+                        <Label Text="Your Guess"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"
+                               HorizontalOptions="Center"/>
+
+                        <!-- Guess Display -->
+                        <Grid ColumnDefinitions="*,*,*,*" 
+                              ColumnSpacing="10"
+                              HeightRequest="80">
+                            <Border Stroke="{StaticResource Primary}" 
+                                    StrokeThickness="2" 
+                                    Grid.Column="0"
+                                    BackgroundColor="{StaticResource Gray900}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10"/>
+                                </Border.StrokeShape>
+                                <Label Text="{Binding CurrentGuess, StringFormat='{0:0000}', Converter={StaticResource SubstringConverter}, ConverterParameter='0,1'}"
+                                       FontSize="32"
+                                       FontAttributes="Bold"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{StaticResource Primary}"/>
+                            </Border>
+
+                            <Border Stroke="{StaticResource Primary}" 
+                                    StrokeThickness="2" 
+                                    Grid.Column="1"
+                                    BackgroundColor="{StaticResource Gray900}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10"/>
+                                </Border.StrokeShape>
+                                <Label Text="{Binding CurrentGuess, Converter={StaticResource SubstringConverter}, ConverterParameter='1,1'}"
+                                       FontSize="32"
+                                       FontAttributes="Bold"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{StaticResource Primary}"/>
+                            </Border>
+
+                            <Border Stroke="{StaticResource Primary}" 
+                                    StrokeThickness="2" 
+                                    Grid.Column="2"
+                                    BackgroundColor="{StaticResource Gray900}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10"/>
+                                </Border.StrokeShape>
+                                <Label Text="{Binding CurrentGuess, Converter={StaticResource SubstringConverter}, ConverterParameter='2,1'}"
+                                       FontSize="32"
+                                       FontAttributes="Bold"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{StaticResource Primary}"/>
+                            </Border>
+
+                            <Border Stroke="{StaticResource Primary}" 
+                                    StrokeThickness="2" 
+                                    Grid.Column="3"
+                                    BackgroundColor="{StaticResource Gray900}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10"/>
+                                </Border.StrokeShape>
+                                <Label Text="{Binding CurrentGuess, Converter={StaticResource SubstringConverter}, ConverterParameter='3,1'}"
+                                       FontSize="32"
+                                       FontAttributes="Bold"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{StaticResource Primary}"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Number Pad -->
+                        <Grid ColumnDefinitions="*,*,*" 
+                              RowDefinitions="*,*,*,*"
+                              ColumnSpacing="10"
+                              RowSpacing="10"
+                              Margin="0,10,0,0">
+                            
+                            <!-- Row 1 -->
+                            <Button Text="1" Command="{Binding AddDigitCommand}" CommandParameter="1" Grid.Row="0" Grid.Column="0" FontSize="24"/>
+                            <Button Text="2" Command="{Binding AddDigitCommand}" CommandParameter="2" Grid.Row="0" Grid.Column="1" FontSize="24"/>
+                            <Button Text="3" Command="{Binding AddDigitCommand}" CommandParameter="3" Grid.Row="0" Grid.Column="2" FontSize="24"/>
+                            
+                            <!-- Row 2 -->
+                            <Button Text="4" Command="{Binding AddDigitCommand}" CommandParameter="4" Grid.Row="1" Grid.Column="0" FontSize="24"/>
+                            <Button Text="5" Command="{Binding AddDigitCommand}" CommandParameter="5" Grid.Row="1" Grid.Column="1" FontSize="24"/>
+                            <Button Text="6" Command="{Binding AddDigitCommand}" CommandParameter="6" Grid.Row="1" Grid.Column="2" FontSize="24"/>
+                            
+                            <!-- Row 3 -->
+                            <Button Text="7" Command="{Binding AddDigitCommand}" CommandParameter="7" Grid.Row="2" Grid.Column="0" FontSize="24"/>
+                            <Button Text="8" Command="{Binding AddDigitCommand}" CommandParameter="8" Grid.Row="2" Grid.Column="1" FontSize="24"/>
+                            <Button Text="9" Command="{Binding AddDigitCommand}" CommandParameter="9" Grid.Row="2" Grid.Column="2" FontSize="24"/>
+                            
+                            <!-- Row 4 -->
+                            <Button Text="&lt;" Command="{Binding DeleteDigitCommand}" Grid.Row="3" Grid.Column="0" FontSize="24" BackgroundColor="{StaticResource Gray700}"/>
+                            <Button Text="0" Command="{Binding AddDigitCommand}" CommandParameter="0" Grid.Row="3" Grid.Column="1" FontSize="24"/>
+                            <Button Text="C" Command="{Binding ClearGuessCommand}" Grid.Row="3" Grid.Column="2" FontSize="24" BackgroundColor="{StaticResource Gray700}"/>
+                        </Grid>
+
+                        <Button Text="Submit Guess"
+                                Command="{Binding SubmitGuessCommand}"
+                                IsEnabled="{Binding IsSubmitting, Converter={StaticResource InvertedBoolConverter}}"
+                                BackgroundColor="{StaticResource Primary}"
+                                FontSize="18"
+                                HeightRequest="50"
+                                Margin="0,10,0,0"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Game Over Message -->
+                <Border StrokeThickness="3"
+                        Stroke="Gold"
+                        Padding="30"
+                        IsVisible="{Binding IsGameOver}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="15"/>
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="20">
+                        <Label Text="{Binding ResultMessage}"
+                               FontSize="32"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="Gold"/>
+
+                        <Button Text="Rematch"
+                                Command="{Binding RematchCommand}"
+                                BackgroundColor="{StaticResource Primary}"
+                                FontSize="18"
+                                HeightRequest="50"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Guess History -->
+                <Border StrokeThickness="2"
+                        Stroke="{StaticResource Gray700}"
+                        Padding="15"
+                        Margin="0,10,0,0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12"/>
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Guess History"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"/>
+
+                        <CollectionView ItemsSource="{Binding GuessHistory}"
+                                      EmptyView="No guesses yet">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:GuessResult">
+                                    <Border StrokeThickness="1"
+                                            Stroke="{StaticResource Gray600}"
+                                            Padding="10"
+                                            Margin="0,5">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8"/>
+                                        </Border.StrokeShape>
+
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Grid.Column="0">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="{Binding Guess}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource Gray100}"/>
+                                                        <Span Text=" - " TextColor="{StaticResource Gray400}"/>
+                                                        <Span Text="Hits: " TextColor="{StaticResource Gray300}"/>
+                                                        <Span Text="{Binding Hits}" FontAttributes="Bold" TextColor="LightGreen"/>
+                                                        <Span Text=" Blows: " TextColor="{StaticResource Gray300}"/>
+                                                        <Span Text="{Binding Blows}" FontAttributes="Bold" TextColor="Orange"/>
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+
+                                            <Label Text="{Binding IsWin, Converter={StaticResource BoolToStringConverter}, ConverterParameter='WIN|'}"
+                                                   FontSize="20"
+                                                   Grid.Column="1"
+                                                   VerticalOptions="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Bottom Buttons -->
+        <Button Text="Leave Game"
+                Command="{Binding LeaveGameCommand}"
+                BackgroundColor="DarkRed"
+                Grid.Row="2"
+                Margin="0,10,0,0"/>
+
+    </Grid>
+</ContentPage>

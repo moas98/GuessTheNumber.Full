@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:GuessTheNumber.Multiplayer.ViewModels"
+             x:Class="GuessTheNumber.Multiplayer.Views.JoinSessionPage"
+             x:DataType="viewmodels:JoinSessionViewModel"
+             Title="Join Game"
+             BackgroundColor="{StaticResource Gray950}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Header -->
+            <Label Text="Join Game"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="{StaticResource Primary}"/>
+
+            <!-- Session Info -->
+            <Border StrokeThickness="2"
+                    Stroke="{StaticResource Secondary}"
+                    Padding="20">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Session Information"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Secondary}"/>
+
+                    <Label Text="Session ID or Phone Number"
+                           TextColor="{StaticResource Gray200}"/>
+                    
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Entry Placeholder="Enter session ID or phone"
+                               Text="{Binding SessionIdOrPhone}"
+                               TextColor="{StaticResource Gray100}"
+                               PlaceholderColor="{StaticResource Gray400}"
+                               Grid.Column="0"/>
+                        
+                        <Button Text="PASTE"
+                                Command="{Binding PasteSessionIdCommand}"
+                                WidthRequest="60"
+                                Grid.Column="1"
+                                Margin="10,0,0,0"
+                                ToolTipProperties.Text="Paste from clipboard"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Player Info -->
+            <Border StrokeThickness="2"
+                    Stroke="{StaticResource Primary}"
+                    Padding="20">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Your Information"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}"/>
+
+                    <Label Text="Display Name"
+                           TextColor="{StaticResource Gray200}"/>
+                    <Entry Placeholder="Enter your name"
+                           Text="{Binding DisplayName}"
+                           TextColor="{StaticResource Gray100}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+
+                    <Label Text="Your Secret Code (4 digits)"
+                           TextColor="{StaticResource Gray200}"
+                           Margin="0,10,0,0"/>
+                    
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Entry Placeholder="Enter 4 digits"
+                               Text="{Binding SecretCode}"
+                               Keyboard="Numeric"
+                               MaxLength="4"
+                               TextColor="{StaticResource Gray100}"
+                               PlaceholderColor="{StaticResource Gray400}"
+                               Grid.Column="0"/>
+                        
+                        <Button Text="RND"
+                                Command="{Binding GenerateRandomCodeCommand}"
+                                WidthRequest="50"
+                                Grid.Column="1"
+                                Margin="10,0,0,0"
+                                ToolTipProperties.Text="Generate random code"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Buttons -->
+            <VerticalStackLayout Spacing="10" Margin="0,20,0,0">
+                <Button Text="Join Game"
+                        Command="{Binding JoinSessionCommand}"
+                        IsEnabled="{Binding IsJoining, Converter={StaticResource InvertedBoolConverter}}"
+                        BackgroundColor="{StaticResource Secondary}"
+                        FontSize="18"
+                        HeightRequest="55"/>
+
+                <HorizontalStackLayout Spacing="10"
+                                     HorizontalOptions="Center"
+                                     IsVisible="{Binding IsJoining}">
+                    <ActivityIndicator IsRunning="True" Color="{StaticResource Primary}"/>
+                    <Label Text="Joining session..." 
+                           TextColor="{StaticResource Gray200}"
+                           VerticalOptions="Center"/>
+                </HorizontalStackLayout>
+
+                <Button Text="Cancel"
+                        Command="{Binding CancelCommand}"
+                        BackgroundColor="{StaticResource Gray700}"
+                        FontSize="16"
+                        HeightRequest="50"/>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:GuessTheNumber.Multiplayer.ViewModels"
+             x:Class="GuessTheNumber.Multiplayer.Views.CreateSessionPage"
+             x:DataType="viewmodels:CreateSessionViewModel"
+             Title="Create Game"
+             BackgroundColor="{StaticResource Gray950}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Header -->
+            <Label Text="Create New Game"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="{StaticResource Primary}"/>
+
+            <!-- Player Info -->
+            <Border StrokeThickness="2"
+                    Stroke="{StaticResource Primary}"
+                    Padding="20">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Your Information"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}"/>
+
+                    <Label Text="Display Name"
+                           TextColor="{StaticResource Gray200}"/>
+                    <Entry Placeholder="Enter your name"
+                           Text="{Binding DisplayName}"
+                           IsEnabled="{Binding IsWaitingForOpponent, Converter={StaticResource InvertedBoolConverter}}"
+                           TextColor="{StaticResource Gray100}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+
+                    <Label Text="Your Secret Code (4 digits)"
+                           TextColor="{StaticResource Gray200}"
+                           Margin="0,10,0,0"/>
+                    
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Entry Placeholder="Enter 4 digits"
+                               Text="{Binding SecretCode}"
+                               Keyboard="Numeric"
+                               MaxLength="4"
+                               IsEnabled="{Binding IsWaitingForOpponent, Converter={StaticResource InvertedBoolConverter}}"
+                               TextColor="{StaticResource Gray100}"
+                               PlaceholderColor="{StaticResource Gray400}"
+                               Grid.Column="0"/>
+                        
+                        <Button Text="RND"
+                                Command="{Binding GenerateRandomCodeCommand}"
+                                IsEnabled="{Binding IsWaitingForOpponent, Converter={StaticResource InvertedBoolConverter}}"
+                                WidthRequest="50"
+                                Grid.Column="1"
+                                Margin="10,0,0,0"/>
+                    </Grid>
+
+                    <Label Text="Phone Alias (Optional)"
+                           TextColor="{StaticResource Gray200}"
+                           Margin="0,10,0,0"/>
+                    <Entry Placeholder="e.g., +1234567890"
+                           Text="{Binding PhoneAlias}"
+                           Keyboard="Telephone"
+                           IsEnabled="{Binding IsWaitingForOpponent, Converter={StaticResource InvertedBoolConverter}}"
+                           TextColor="{StaticResource Gray100}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+                    <Label Text="Players can join using this instead of session ID"
+                           FontSize="12"
+                           TextColor="{StaticResource Gray400}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Session Info (shown after creation) -->
+            <Border StrokeThickness="2"
+                    Stroke="LightGreen"
+                    Padding="20"
+                    IsVisible="{Binding IsWaitingForOpponent}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Session Created!"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="LightGreen"
+                           HorizontalOptions="Center"/>
+
+                    <Label Text="Session ID"
+                           TextColor="{StaticResource Gray200}"/>
+                    
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{Binding SessionId}"
+                               FontSize="24"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"
+                               VerticalOptions="Center"
+                               Grid.Column="0"/>
+                        
+                        <Button Text="COPY"
+                                Command="{Binding CopySessionIdCommand}"
+                                WidthRequest="60"
+                                Grid.Column="1"/>
+                    </Grid>
+
+                    <Label Text="Share this ID with your friend to join!"
+                           FontSize="14"
+                           TextColor="{StaticResource Gray300}"
+                           HorizontalOptions="Center"/>
+
+                    <HorizontalStackLayout Spacing="10" 
+                                         HorizontalOptions="Center"
+                                         Margin="0,10,0,0">
+                        <ActivityIndicator IsRunning="True" Color="{StaticResource Primary}"/>
+                        <Label Text="Waiting for opponent..." 
+                               TextColor="{StaticResource Gray200}"
+                               VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Buttons -->
+            <VerticalStackLayout Spacing="10" Margin="0,20,0,0">
+                <Button Text="Create Session"
+                        Command="{Binding CreateSessionCommand}"
+                        IsEnabled="{Binding IsCreating, Converter={StaticResource InvertedBoolConverter}}"
+                        IsVisible="{Binding IsWaitingForOpponent, Converter={StaticResource InvertedBoolConverter}}"
+                        BackgroundColor="{StaticResource Primary}"
+                        FontSize="18"
+                        HeightRequest="55"/>
+
+                <ActivityIndicator IsRunning="{Binding IsCreating}"
+                                 IsVisible="{Binding IsCreating}"
+                                 Color="{StaticResource Primary}"
+                                 HorizontalOptions="Center"/>
+
+                <Button Text="Cancel"
+                        Command="{Binding CancelCommand}"
+                        BackgroundColor="{StaticResource Gray700}"
+                        FontSize="16"
+                        HeightRequest="50"/>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
